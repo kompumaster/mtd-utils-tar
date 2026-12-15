@@ -43,6 +43,13 @@ Windows-слою — `win32/README.md`.
 Windows-бинарник линкуется статически с libgcc и winpthread, поэтому
 ему нужен только UCRT — он есть в Windows 10 и новее.
 
+Linux-бинарник собирается под baseline x86-64 (`-march=x86-64
+-mtune=generic`, только SSE2). После линковки из него удаляется
+`.note.gnu.property`: новые glibc (например, CachyOS/glibc 2.44)
+добавляют в `Scrt1.o` требование x86-64-v4, из-за которого бинарник
+не запускался на процессорах без AVX-512. Сборка запускается на любом
+x86-64.
+
 ## Проверка
 
 - `mkfs.ubifs_tar --version` под wine печатает

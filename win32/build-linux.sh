@@ -11,6 +11,7 @@ UUID_INC=$(pkg-config --variable=includedir uuid 2>/dev/null || true)
 
 CFLAGS=(
     -O2 -g -std=gnu11
+    -march=x86-64 -mtune=generic
     -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE
     -DWITH_ZLIB -DWITH_LZO -DWITH_ZSTD
     -Iinclude -Iubifs-utils -Iubifs-utils/common -Iubifs-utils/libubifs
@@ -67,4 +68,8 @@ for src in "${SOURCES[@]}"; do
 done
 
 "$CC" -o "$OUT" "${objects[@]}" -lz -llzo2 -lzstd -luuid -lm
+# В новых дистрибутивах (например, CachyOS/glibc 2.44) Scrt1.o несёт
+# GNU property note с требованием x86-64-v4, хотя код собран под
+# baseline. Убираем note, чтобы бинарник запускался на любом x86-64.
+strip --strip-all --remove-section=.note.gnu.property "$OUT"
 echo "done: $OUT"
